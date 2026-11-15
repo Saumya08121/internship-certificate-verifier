@@ -1,14 +1,16 @@
+import { sha256 } from "ethers";
 import { writeFile } from "node:fs/promises";
-import { connectLocal, deployIdentity } from "./local.mjs";
+import { connectLocal, deployRegistry } from "./local.mjs";
 
 let provider;
 try {
   const connection = await connectLocal();
   provider = connection.provider;
-  const { contract, receipt, artifact } = await deployIdentity(provider);
+  const { contract, receipt, artifact } = await deployRegistry(provider);
   const address = await contract.getAddress();
   const manifest = {
     chainId: connection.config.chainId,
+    buildFingerprint: sha256(artifact.bytecode),
     address,
     deploymentBlock: receipt.blockNumber,
     deploymentBlockHash: receipt.blockHash,

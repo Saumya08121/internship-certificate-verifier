@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Contract } from "ethers";
-import { connectLocal, deployIdentity, readJson } from "../scripts/local.mjs";
+import { connectLocal, deployRegistry, readJson } from "../scripts/local.mjs";
 
 test("deploys a real contract on chain 31337 and exposes its identity", async () => {
   const { provider } = await connectLocal();
   try {
-    const { contract, receipt } = await deployIdentity(provider);
+    const { contract, receipt } = await deployRegistry(provider);
     assert.equal(receipt.status, 1);
     assert.ok(receipt.gasUsed > 0n);
     assert.notEqual(await provider.getCode(await contract.getAddress()), "0x");

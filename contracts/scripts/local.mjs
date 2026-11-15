@@ -2,9 +2,7 @@ import { readFile } from "node:fs/promises";
 import { JsonRpcProvider, ContractFactory } from "ethers";
 
 const projectRoot = new URL("../../", import.meta.url);
-
 export async function readJson(relativePath) {
-  // Accept a Windows UTF-8 BOM as well as ordinary UTF-8 JSON.
   return JSON.parse(
     (await readFile(new URL(relativePath, projectRoot), "utf8")).replace(
       /^\uFEFF/,
@@ -12,10 +10,12 @@ export async function readJson(relativePath) {
     ),
   );
 }
-
 export async function connectLocal() {
   const config = await readJson("frontend/public/network.local.json");
-  const provider = new JsonRpcProvider(config.rpcUrl);
+  const provider = new JsonRpcProvider(config.rpcUrl, undefined, {
+    batchMaxCount: 1,
+    cacheTimeout: -1,
+  });
   const network = await provider.getNetwork();
   if (network.chainId !== BigInt(config.chainId)) {
     provider.destroy();
@@ -25,12 +25,10 @@ export async function connectLocal() {
   }
   return { config, provider };
 }
-
-export async function deployIdentity(provider) {
+export async function deployRegistry(provider) {
   const artifact = await readJson(
-    "contracts/artifacts/contracts/ProjectIdentity.sol/ProjectIdentity.json",
+    "contracts/artifacts/contracts/CertificateRegistry.sol/CertificateRegistry.json",
   );
-  // Hardhat supplies unlocked LOCAL test accounts; no private key is stored here.
   const signer = await provider.getSigner(0);
   const factory = new ContractFactory(artifact.abi, artifact.bytecode, signer);
   const contract = await factory.deploy();

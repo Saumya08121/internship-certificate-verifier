@@ -7,10 +7,14 @@
     "compile": "hardhat compile",
     "chain": "hardhat node --network local --hostname 127.0.0.1",
     "deploy": "node scripts/deploy.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "demo": "node scripts/demo.mjs",
+    "benchmark": "node scripts/benchmark.mjs"
   },
   "dependencies": {
-    "ethers": "^6.15.0"
+    "@openzeppelin/contracts": "5.4.0",
+    "@openzeppelin/merkle-tree": "1.0.8",
+    "ethers": "6.17.0"
   },
   "devDependencies": {
     "hardhat": "3.22.0"

@@ -9,3 +9,5 @@ frontend/public/deployment.local.json
 *.log
 playwright-report/
 test-results/
+frontend/public/demo/
+frontend/public/benchmarks/

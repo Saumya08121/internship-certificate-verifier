@@ -1,14 +1,9 @@
 import { defineConfig } from "hardhat/config";
+import compiler from "./compiler-settings.json" with { type: "json" };
 
-// Keep these settings fixed when comparing gas in Phase 8.
 export default defineConfig({
-  solidity: {
-    version: "0.8.28",
-    settings: {
-      optimizer: { enabled: true, runs: 200 },
-      evmVersion: "cancun",
-    },
-  },
+  // The benchmark reads this same JSON; compiler settings have one source of truth.
+  solidity: compiler,
   networks: {
     local: {
       type: "edr-simulated",
