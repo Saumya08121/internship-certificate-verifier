@@ -102,6 +102,19 @@ export default function IssuerPage({
     prepared?.id === id.trim() &&
     isAddress(recipient) &&
     recipient !== ZeroAddress;
+  const registrationBlockedReason = tx.busy
+    ? "Wait for the current transaction to finish."
+    : working
+      ? "Wait for PDF preparation to finish."
+      : !account
+        ? "Connect MetaMask using your Project Issuer account. After changing accounts or refreshing, reconnect using the wallet button at the top."
+        : !approved
+          ? `The connected wallet ${account} is not approved for new issuance. Select Project Issuer in MetaMask, then reconnect using the wallet button at the top.`
+          : !isAddress(recipient) || recipient === ZeroAddress
+            ? "Enter the student's full, valid Ethereum wallet address in Recipient wallet."
+            : !prepared || prepared.id !== id.trim()
+              ? "Generate or select the final PDF for this certificate ID."
+              : "";
   async function download() {
     if (prepared)
       saveFile(
@@ -246,6 +259,10 @@ export default function IssuerPage({
       </section>
       <section className="panel">
         <h2>2. Review and register</h2>
+        <p id="registration-requirements" className="help" role="status">
+          {registrationBlockedReason ||
+            `Ready to register using issuer wallet ${account}.`}
+        </p>
         {prepared ? (
           <>
             <p>
@@ -258,7 +275,8 @@ export default function IssuerPage({
               </button>
               <button
                 className="primary"
-                disabled={!approved || !valid || tx.busy || working}
+                disabled={Boolean(registrationBlockedReason)}
+                aria-describedby="registration-requirements"
                 onClick={() =>
                   void tx.send("issueCertificate", [
                     id.trim(),

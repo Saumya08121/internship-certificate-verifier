@@ -80,3 +80,9 @@ All six PDFs were rendered and visually inspected. Their original fingerprints w
 The template now converts tabs, non-breaking spaces and repeated whitespace in the human-readable name, organisation, role and duration into normal spaces before font measurement and drawing. Certificate IDs and verification URLs retain their exact identity. Whitespace-only text fields are rejected, and unsupported font characters now produce a clear template-language message instead of a raw WinAnsi exception.
 
 Validation: npm run build passed (531ms). The focused browser regression passed (1 test, 3.1s), using Mehak, a tab-prefixed Frontend Development Intern role and Two months — demonstration only. The same regression checks whitespace-only fields and the unsupported-script message. The generated PDF was rendered and visually inspected. This regression performs no registration and no blockchain restart. The browser suite now contains 17 test cases; the prior complete 16-case run remains recorded above.
+
+## Registration button readiness explanation
+
+The issuer workspace now displays the exact registration prerequisite beside the disabled action: reconnect an issuer wallet, use an approved issuer, enter a full valid nonzero recipient address, prepare the matching final PDF, or wait for the active operation. The button uses the same readiness reason as its disabled condition and includes an accessible description. Permissions are still enforced on-chain; no role is automatically granted.
+
+The live registry confirmed that the Project Issuer wallet was approved and the Admin wallet was not an issuer. npm run build passed (416ms). A focused browser regression passed (1 test, 3.1s) covering disconnected, wrong-wallet, approved-wallet, invalid-recipient and corrected-recipient states. This check sent no transactions. The browser suite now contains 18 cases; prior complete-suite runs and focused regression results are recorded separately.

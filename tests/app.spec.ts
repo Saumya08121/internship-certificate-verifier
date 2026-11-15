@@ -607,3 +607,41 @@ test("PDF generation handles pasted whitespace and the student's demonstration d
     "upload your own final PDF",
   );
 });
+
+test("registration requirements explain disconnected, wrong-wallet and invalid-recipient states", async ({
+  page,
+}) => {
+  await installLocalTestWallet(page, student);
+  await connected(page);
+  await page
+    .getByRole("button", { name: "Issuer workspace", exact: true })
+    .click();
+  await page.getByLabel("Certificate ID", { exact: true }).fill("DEMO-ACTIVE");
+  await page.getByLabel("Recipient wallet", { exact: true }).fill(student);
+  await page
+    .getByLabel("Or select your already-finalised PDF")
+    .setInputFiles(demo("DEMO-ACTIVE.pdf"));
+  const register = page.getByRole("button", {
+    name: "Register certificate",
+    exact: true,
+  });
+  const requirements = page.locator("#registration-requirements");
+  await expect(register).toBeVisible();
+  await expect(register).toBeDisabled();
+  await expect(requirements).toContainText(
+    "Connect MetaMask using your Project Issuer account",
+  );
+  await connectWallet(page);
+  await expect(requirements).toContainText("not approved for new issuance");
+  await expect(register).toBeDisabled();
+  await switchWallet(page, issuer);
+  await expect(register).toBeEnabled();
+  await expect(requirements).toContainText("Ready to register");
+  await page.getByLabel("Recipient wallet", { exact: true }).fill("0x123");
+  await expect(register).toBeDisabled();
+  await expect(requirements).toContainText(
+    "full, valid Ethereum wallet address",
+  );
+  await page.getByLabel("Recipient wallet", { exact: true }).fill(student);
+  await expect(register).toBeEnabled();
+});
