@@ -1,0 +1,11 @@
+node_modules/
+contracts/artifacts/
+contracts/cache/
+frontend/dist/
+frontend/public/deployment.local.json
+.env
+.env.*
+!.env.example
+*.log
+playwright-report/
+test-results/

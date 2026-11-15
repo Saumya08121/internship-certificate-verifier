@@ -1,0 +1,6 @@
+{
+  "chainId": 31337,
+  "chainName": "Hardhat Local",
+  "rpcUrl": "http://127.0.0.1:8545",
+  "nativeCurrency": { "name": "Test Ether", "symbol": "ETH", "decimals": 18 }
+}

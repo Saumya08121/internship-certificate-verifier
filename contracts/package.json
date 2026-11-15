@@ -1,0 +1,18 @@
+{
+  "name": "@icv/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "hardhat compile",
+    "chain": "hardhat node --network local --hostname 127.0.0.1",
+    "deploy": "node scripts/deploy.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "ethers": "^6.15.0"
+  },
+  "devDependencies": {
+    "hardhat": "3.22.0"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "internship-certificate-verifier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "contracts",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "compile": "npm run compile --workspace contracts",
+    "chain": "npm run chain --workspace contracts",
+    "deploy": "npm run deploy --workspace contracts",
+    "test": "npm run test --workspace contracts",
+    "dev": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend",
+    "test:ui": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "24.19.2"
+  }
+}
