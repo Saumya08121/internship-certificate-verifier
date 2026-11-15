@@ -14,6 +14,8 @@ Open this folder using File > Open Folder, or run `code .` from this directory. 
 
 ## Run Phase 1
 
+For a first installation, or to repair/reinstall dependencies, stop this project's Hardhat and Vite servers with Ctrl+C before running `npm ci`. On Windows, a running Hardhat node locks its native EDR module and can make reinstallation fail with EPERM. You do not need to reinstall dependencies every time you run the app. If installation was interrupted, stop the servers and rerun `npm ci` before compiling.
+
 Install dependencies and compile:
 
 ```powershell
