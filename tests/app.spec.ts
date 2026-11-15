@@ -555,3 +555,55 @@ test("batch verification locks its selected inputs until the real RPC check fini
   ).toBeVisible();
   await expect(page.getByLabel("PDF to check")).toBeEnabled();
 });
+
+test("PDF generation handles pasted whitespace and the student's demonstration details", async ({
+  page,
+}, testInfo) => {
+  await connected(page);
+  await page
+    .getByRole("button", { name: "Issuer workspace", exact: true })
+    .click();
+  await page
+    .getByLabel("Certificate ID", { exact: true })
+    .fill("MY-TEST-WHITESPACE");
+  await page.getByLabel("Recipient wallet", { exact: true }).fill(student);
+  await page.getByLabel("Student name", { exact: true }).fill("\tMehak\u00a0");
+  await page
+    .getByLabel("Organisation", { exact: true })
+    .fill("Demo\tOrganisation");
+  await page
+    .getByLabel("Internship role", { exact: true })
+    .fill("\tFrontend Development Intern");
+  await page
+    .getByLabel("Duration or date range", { exact: true })
+    .fill("Two months — demonstration only");
+  await page
+    .getByRole("button", { name: "Generate final PDF with QR", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Download final PDF", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  const downloadEvent = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Download final PDF", exact: true })
+    .click();
+  await (
+    await downloadEvent
+  ).saveAs(testInfo.outputPath("pasted-whitespace-certificate.pdf"));
+  await page.getByLabel("Student name", { exact: true }).fill("\t  \u00a0");
+  await page
+    .getByRole("button", { name: "Generate final PDF with QR", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toContainText("more than whitespace");
+  await expect(
+    page.getByRole("button", { name: "Download final PDF", exact: true }),
+  ).toHaveCount(0);
+  await page.getByLabel("Student name", { exact: true }).fill("मेहक");
+  await page
+    .getByRole("button", { name: "Generate final PDF with QR", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toContainText(
+    "upload your own final PDF",
+  );
+});

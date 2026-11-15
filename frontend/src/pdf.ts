@@ -23,6 +23,21 @@ export async function createCertificatePdf(details: {
   duration: string;
   url: string;
 }) {
+  // Pasting from tables or messages can introduce tabs/non-breaking spaces.
+  // Normalise only display fields; certificate IDs and QR URLs keep their exact identity.
+  const cleanDisplayText = (value: string) =>
+    value.replace(/\s+/gu, " ").trim();
+  const display = {
+    name: cleanDisplayText(details.name),
+    organisation: cleanDisplayText(details.organisation),
+    role: cleanDisplayText(details.role),
+    duration: cleanDisplayText(details.duration),
+  };
+  if (Object.values(display).some((value) => !value)) {
+    throw new Error(
+      "Complete all certificate text fields with more than whitespace.",
+    );
+  }
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const { default: QRCode } = await import("qrcode");
   const doc = await PDFDocument.create();
@@ -43,24 +58,31 @@ export async function createCertificatePdf(details: {
     y: number,
     size = 14,
     strong = false,
-  ) =>
+  ) => {
+    const font = strong ? bold : regular;
+    let width: number;
+    try {
+      width = font.widthOfTextAtSize(value, 1);
+    } catch {
+      throw new Error(
+        "The built-in PDF font cannot display a character in these details. Use supported Latin text, or upload your own final PDF for other scripts. Certificate IDs must also use characters supported by this template.",
+      );
+    }
     page.drawText(value, {
       x,
       y,
-      size: Math.min(
-        size,
-        710 / (strong ? bold : regular).widthOfTextAtSize(value, 1),
-      ),
-      font: strong ? bold : regular,
+      size: Math.min(size, 710 / width),
+      font,
       color: rgb(0.13, 0.25, 0.21),
       maxWidth: 710,
     });
+  };
   text("INTERNSHIP CERTIFICATE", 60, 490, 30, true);
-  text(details.organisation, 60, 453, 18, true);
+  text(display.organisation, 60, 453, 18, true);
   text("This certifies that", 60, 400);
-  text(details.name, 60, 365, 25, true);
-  text(`completed an internship as ${details.role}`, 60, 322, 15);
-  text(`Duration: ${details.duration}`, 60, 291, 15);
+  text(display.name, 60, 365, 25, true);
+  text(`completed an internship as ${display.role}`, 60, 322, 15);
+  text(`Duration: ${display.duration}`, 60, 291, 15);
   text(`Certificate ID: ${details.id}`, 60, 222, 12);
   text(
     "Scan to locate the registry record; upload this PDF to verify its bytes.",
