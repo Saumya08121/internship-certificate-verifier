@@ -1,21 +1,17 @@
-# Agreed build plan
+# Agreed scope and completion
 
-Build a local, explainable Internship Certificate Verifier using React, TypeScript, Vite, ethers v6, MetaMask, Solidity, Hardhat and OpenZeppelin. No application database. Keep PDFs and personal information off-chain; public wallet metadata is not private.
+All nine phases of the Internship Certificate Verifier are implemented. The user subsequently authorised completion of all remaining phases, replacing the earlier approval gate between phases. Work remains local to this VS Code project.
 
-Implement one phase at a time, report actual results and wait for explicit approval before the next phase.
+1. Tooling: monorepo, pinned compiler, local deployment, UI connection and MetaMask setup.
+2. Contract core: administrator/issuer roles, direct issuance, validation, getters and events.
+3. Verification: browser SHA-256, public reads and precise status/integrity results.
+4. Lifecycle: issuer-only revocation and atomic replacement, irreversible terminal states and inactive-issuer policy.
+5. QR and views: final-file QR generation, confirmed transaction feedback and admin/issuer/student pages.
+6. Timeline: correctly ordered logs, block-hash timestamp cache, bidirectional replacement links and separate issuer history.
+7. Merkle batches: typed OpenZeppelin leaves, registered roots, proof packages, trusted import and verification. Explicitly separate membership capability.
+8. Gas experiments: actual 1/10/100 receipt measurements for individual/bulk/Merkle; JSON/CSV exports and dashboard; separate setup costs and reduced-state disclosure.
+9. Integration: live-chain tests, browser workflows, one-command startup, setup guide and viva walkthrough.
 
-1. Tooling and skeleton: compile, run local node, deploy a minimal contract, show a real frontend blockchain read and configure MetaMask.
-2. Contract core: issuer permissions, direct issuance, validation, getters and tests.
-3. Verification: browser SHA-256, wallet-free verification and precise results.
-4. Lifecycle: original-issuer revocation and atomic replacement, inactive-issuer policy and tests.
-5. QR and views: final PDF QR workflow, admin/issuer/student views and confirmed transaction feedback.
-6. Timeline: ordered events, cached block timestamps, replacement links both ways, separate issuer history.
-7. Merkle batches: typed leaves, on-chain roots, exported/imported proof packages and tampering tests. Separate batch membership demonstration with batch-scoped IDs, not full certificate lifecycle.
-8. Benchmarks: equivalent full-record bulk issuance, measured 1/10/100 experiments for individual/bulk/Merkle approaches, actual receipts, JSON/CSV exports and charts. Distinguish reduced-state Merkle commitments from complete records. Report deployment/approval separately and never invent measurements.
-9. Integration and documentation: clean-chain demonstration, setup guide and full walkthrough.
+No application database. PDFs and personal information stay off-chain; public wallet metadata is not private. The project verifies issuer attestations and exact file integrity, not attendance or work quality. All included test credentials are visibly labelled demonstrations and have actual local-chain records.
 
-Direct certificate rules: reject empty IDs, zero hashes, zero recipients and duplicate IDs. Deactivation blocks new issuance but allows the original issuer to revoke or correct existing records. Revoked and superseded records never return to active. Replacement creates a new ID and preserves a link atomically.
-
-The QR code must be embedded before hashing the final PDF. A QR lookup alone does not authenticate a file. A byte mismatch is not automatic proof of fraud. Registration time is not internship completion time.
-
-The timeline and gas comparison are explicitly included in the agreed scope. Phase completion reports are stored in docs. Phase 1 does not implement later certificate functionality.
+See README.md, docs/PROJECT_EXPLAINED.md, docs/PHASES_2_TO_9_REPORT.md and docs/VALIDATION.md for execution and evidence.
