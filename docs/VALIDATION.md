@@ -68,3 +68,9 @@ All nine benchmark scenarios were rerun successfully at 2026-11-15T08:24:18.524Z
 The npm audit was checked again and still reports the seven documented dependency findings (3 high, 4 moderate). These are not suppressed or presented as resolved. No guarantee of zero possible defects or production security is claimed. The exact running instructions and next demonstration steps are in RUN_AND_DEMO.md.
 
 The corrected npm start command was also exercised from stopped test servers. A fresh-start smoke check passed for the frontend, all four lifecycle examples, the original PDF fingerprint, an exported Merkle proof and all nine benchmark rows. Only known demo/automated-test records were present before the restart. The agent-owned test servers were stopped after the audit and ports 5173 and 8545 were confirmed free, so the user can start the app from their own visible VS Code terminal.
+
+## Delivered certificate test pack
+
+The test-pack generator was added as npm run test:pdfs and is called on startup after demo preparation. It copies the exact four registered demo originals, edits copies of the active/revoked PDFs without altering their originals, and writes six PDFs plus expected results and instructions to output/pdf/certificate-test-pack. It also creates certificate-test-pack.zip. The optional pack refresh cannot block app startup if an output file is locked.
+
+All six PDFs were rendered and visually inspected. Their original fingerprints were checked against the running registry, and all six were uploaded through Chrome to the actual verification page: active original matched/active; active edited mismatched/active; revoked original matched/revoked; revoked edited mismatched/revoked; old original matched/superseded; replacement original matched/active. The ZIP contents were checked. No edited copy was registered and no original source PDF or on-chain record was modified.

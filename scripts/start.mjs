@@ -156,6 +156,16 @@ try {
     fileURLToPath(new URL("../contracts/scripts/demo.mjs", import.meta.url)),
     [],
   );
+  try {
+    await run(
+      fileURLToPath(new URL("./make-test-pdfs.mjs", import.meta.url)),
+      [],
+    );
+  } catch {
+    console.warn(
+      "The optional test PDF pack could not refresh. Close any open files in output/pdf/certificate-test-pack, then run npm run test:pdfs. The app will still start.",
+    );
+  }
   let benchmarksCurrent = false;
   try {
     const report = await json(

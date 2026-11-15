@@ -20,7 +20,8 @@
     "test:ui": "playwright test",
     "demo": "npm run demo --workspace contracts",
     "benchmark": "npm run benchmark --workspace contracts",
-    "start": "node scripts/start.mjs"
+    "start": "node scripts/start.mjs",
+    "test:pdfs": "node scripts/make-test-pdfs.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",

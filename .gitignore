@@ -11,3 +11,6 @@ playwright-report/
 test-results/
 frontend/public/demo/
 frontend/public/benchmarks/
+output/pdf/certificate-test-pack/
+output/pdf/certificate-test-pack.zip
+tmp/pdfs/
