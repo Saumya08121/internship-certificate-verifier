@@ -7,8 +7,8 @@ Validated locally on 15 November 2026 (Asia/Calcutta). All records and measureme
 - Clean lockfile reinstall succeeded with servers stopped: 155 packages installed, 158 audited.
 - Forced Solidity 0.8.28 compilation succeeded: 1 Solidity file (Cancun target).
 - npm start succeeded from stopped servers: new chain, real deployment, labelled demo records, benchmark generation and Vite.
-- npm test: 15 tests, 15 pass, 0 fail.
-- npm run test:ui: 15 passed (17.9s).
+- npm test: 16 tests, 16 pass, 0 fail (audit recheck).
+- npm run test:ui: 16 passed (25.6s, audit recheck).
 - npm run build: TypeScript passed and production build succeeded (383ms), with lazy page/PDF loading and no oversized-chunk warning in the final build.
 - Rerunning npm run demo preserved registered original PDF bytes and reused the existing batch root.
 - Desktop verification, gas dashboard and mobile screenshots were visually inspected.
@@ -52,3 +52,19 @@ The older Merkle release 1.0.7 was evaluated but pulled in a different legacy cr
 Stop project servers before npm ci on Windows. Routine startup uses npm start and never reinstalls packages. Fresh local-chain restarts reset data; startup redeploys and rebuilds labelled demos. Benchmarks cached for the same contract build describe the recorded run time; rerun npm run benchmark to obtain receipts in the current session. Localhost QR links must be opened on the same computer. No PDFs or personal fields are stored on-chain, but wallet addresses, IDs and metadata are public to network participants.
 
 After the test suites, a new demo-only registry was deployed and seeded with the same compiled contract so automated UI test records do not clutter the initial walkthrough. A final HTTP/RPC smoke check confirmed the served manifest and original demo PDF match the active record in that registry.
+
+## Audit recheck requested by the user
+
+The source was reviewed again, Solidity was force-compiled, the frontend was rebuilt and both full suites were rerun. Two edge cases were found and fixed: repeated demo setup no longer re-approves a deliberately deactivated demo issuer; batch verification locks the proof package, selected entry and PDF until its request finishes, preventing a stale result being displayed against changed inputs. Each fix has a regression test. Final totals: 16 blockchain/integration tests and 16 browser tests passed. The production build passed in 342ms.
+
+All nine benchmark scenarios were rerun successfully at 2026-11-15T08:24:18.524Z. Latest actual total issuance gas:
+
+| Certificates | Individual | Bulk | Merkle |
+| --- | --- | --- | --- |
+| 1 | 124557 | 125782 | 95840 |
+| 10 | 1245570 | 1038306 | 95840 |
+| 100 | 12455592 | 10165808 | 95840 |
+
+The npm audit was checked again and still reports the seven documented dependency findings (3 high, 4 moderate). These are not suppressed or presented as resolved. No guarantee of zero possible defects or production security is claimed. The exact running instructions and next demonstration steps are in RUN_AND_DEMO.md.
+
+The corrected npm start command was also exercised from stopped test servers. A fresh-start smoke check passed for the frontend, all four lifecycle examples, the original PDF fingerprint, an exported Merkle proof and all nine benchmark rows. Only known demo/automated-test records were present before the restart. The agent-owned test servers were stopped after the audit and ports 5173 and 8545 were confirmed free, so the user can start the app from their own visible VS Code terminal.

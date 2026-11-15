@@ -30,7 +30,7 @@ OpenZeppelin supplies the tested permission primitive; our contract supplies pro
 
 ### 5. HOW I CAN RUN AND TEST IT MYSELF
 
-From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **15 blockchain/integration tests passing** and **15 browser tests passing**. Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
+From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **16 blockchain/integration tests passing** and **16 browser tests passing** (including the subsequent audit regressions). Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
 
 ### 6. HOW TO DEMONSTRATE THIS PHASE
 
@@ -75,7 +75,7 @@ Exact-byte verification is predictable but re-exported PDFs may mismatch despite
 
 ### 5. HOW I CAN RUN AND TEST IT MYSELF
 
-From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **15 blockchain/integration tests passing** and **15 browser tests passing**. Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
+From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **16 blockchain/integration tests passing** and **16 browser tests passing** (including the subsequent audit regressions). Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
 
 ### 6. HOW TO DEMONSTRATE THIS PHASE
 
@@ -119,7 +119,7 @@ Preserving records makes corrections inspectable. Lost/compromised issuer keys r
 
 ### 5. HOW I CAN RUN AND TEST IT MYSELF
 
-From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **15 blockchain/integration tests passing** and **15 browser tests passing**. Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
+From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **16 blockchain/integration tests passing** and **16 browser tests passing** (including the subsequent audit regressions). Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
 
 ### 6. HOW TO DEMONSTRATE THIS PHASE
 
@@ -166,7 +166,7 @@ The built-in PDF template supports Latin text. External PDFs support other layou
 
 ### 5. HOW I CAN RUN AND TEST IT MYSELF
 
-From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **15 blockchain/integration tests passing** and **15 browser tests passing**. Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
+From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **16 blockchain/integration tests passing** and **16 browser tests passing** (including the subsequent audit regressions). Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
 
 ### 6. HOW TO DEMONSTRATE THIS PHASE
 
@@ -209,7 +209,7 @@ Scanning from the deployment block is simple for the small local dataset. A prod
 
 ### 5. HOW I CAN RUN AND TEST IT MYSELF
 
-From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **15 blockchain/integration tests passing** and **15 browser tests passing**. Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
+From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **16 blockchain/integration tests passing** and **16 browser tests passing** (including the subsequent audit regressions). Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
 
 ### 6. HOW TO DEMONSTRATE THIS PHASE
 
@@ -254,7 +254,7 @@ A root stores much less state. It does not give global direct-ID uniqueness, ind
 
 ### 5. HOW I CAN RUN AND TEST IT MYSELF
 
-From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **15 blockchain/integration tests passing** and **15 browser tests passing**. Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
+From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **16 blockchain/integration tests passing** and **16 browser tests passing** (including the subsequent audit regressions). Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
 
 ### 6. HOW TO DEMONSTRATE THIS PHASE
 
@@ -300,7 +300,7 @@ Bulk shares transaction overhead but keeps complete state. Merkle saves state an
 
 ### 5. HOW I CAN RUN AND TEST IT MYSELF
 
-From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **15 blockchain/integration tests passing** and **15 browser tests passing**. Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
+From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **16 blockchain/integration tests passing** and **16 browser tests passing** (including the subsequent audit regressions). Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
 
 ### 6. HOW TO DEMONSTRATE THIS PHASE
 
@@ -347,7 +347,7 @@ This is a local student project, not production hosting or a security audit. A f
 
 ### 5. HOW I CAN RUN AND TEST IT MYSELF
 
-From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **15 blockchain/integration tests passing** and **15 browser tests passing**. Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
+From the project root, run `npm.cmd start` and leave it running. In another terminal, `npm.cmd test` runs the blockchain suite and `npm.cmd run test:ui` runs the browser suite. `npm.cmd run build` type-checks and builds production output. Actual integrated validation completed with **16 blockchain/integration tests passing** and **16 browser tests passing** (including the subsequent audit regressions). Full outputs and actual gas data are recorded in VALIDATION.md. Phase 8 can be remeasured with `npm.cmd run benchmark`.
 
 ### 6. HOW TO DEMONSTRATE THIS PHASE
 

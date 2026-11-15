@@ -2,6 +2,8 @@
 
 A complete local blockchain lab project built with React, TypeScript, Solidity, Hardhat, ethers v6, MetaMask and OpenZeppelin. All nine planned phases are implemented. It registers issuer attestations about exact PDF fingerprints, supports revocation and atomic replacement, displays event history, demonstrates Merkle batch membership and compares measured gas costs.
 
+For a first walkthrough and the folder explanation, read [Run and demonstrate the project](docs/RUN_AND_DEMO.md).
+
 ## Start the project
 
 Open this folder in VS Code. Use Node.js 24 LTS. Dependencies are already installed on this laptop.

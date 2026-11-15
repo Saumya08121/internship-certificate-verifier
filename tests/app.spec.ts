@@ -178,13 +178,11 @@ test("unknown ID and non-PDF input are handled", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "No matching record", exact: true }),
   ).toBeVisible();
-  await page
-    .getByLabel("Choose certificate PDF")
-    .setInputFiles({
-      name: "not-a-pdf.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("not a PDF"),
-    });
+  await page.getByLabel("Choose certificate PDF").setInputFiles({
+    name: "not-a-pdf.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("not a PDF"),
+  });
   await expect(page.getByRole("alert")).toContainText(
     "does not have a PDF header",
   );
@@ -250,29 +248,25 @@ test("proof import cannot change trusted network or contract", async ({
   const pkg = await readJson("frontend/public/demo/DEMO-BATCH-proofs.json");
   await connected(page);
   await page.getByRole("button", { name: "Batch proofs", exact: true }).click();
-  await page
-    .getByLabel("Proof package JSON")
-    .setInputFiles({
-      name: "wrong-network.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify({ ...pkg, chainId: 1 })),
-    });
+  await page.getByLabel("Proof package JSON").setInputFiles({
+    name: "wrong-network.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ ...pkg, chainId: 1 })),
+  });
   await expect(page.getByRole("alert")).toContainText("trusted deployment");
-  await page
-    .getByLabel("Proof package JSON")
-    .setInputFiles({
-      name: "wrong-proof.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(
-        JSON.stringify({
-          ...pkg,
-          entries: pkg.entries.map((entry: any) => ({
-            ...entry,
-            proof: ["0x" + "00".repeat(32)],
-          })),
-        }),
-      ),
-    });
+  await page.getByLabel("Proof package JSON").setInputFiles({
+    name: "wrong-proof.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        ...pkg,
+        entries: pkg.entries.map((entry: any) => ({
+          ...entry,
+          proof: ["0x" + "00".repeat(32)],
+        })),
+      }),
+    ),
+  });
   await page.getByLabel("PDF to check").setInputFiles(demo("DEMO-ACTIVE.pdf"));
   await page
     .getByRole("button", { name: "Verify batch membership", exact: true })
@@ -526,4 +520,38 @@ test("issuer registers real PDF batch and exports verifiable proof package", asy
   } finally {
     provider.destroy();
   }
+});
+
+test("batch verification locks its selected inputs until the real RPC check finishes", async ({
+  page,
+}) => {
+  await connected(page);
+  await page.getByRole("button", { name: "Batch proofs", exact: true }).click();
+  await page
+    .getByLabel("Proof package JSON")
+    .setInputFiles(demo("DEMO-BATCH-proofs.json"));
+  await expect(page.getByLabel("Certificate entry")).toBeVisible();
+  await page.getByLabel("PDF to check").setInputFiles(demo("DEMO-ACTIVE.pdf"));
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("http://127.0.0.1:8545/**", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page
+      .getByRole("button", { name: "Verify batch membership", exact: true })
+      .click();
+    await expect(page.getByLabel("Proof package JSON")).toBeDisabled();
+    await expect(page.getByLabel("Certificate entry")).toBeDisabled();
+    await expect(page.getByLabel("PDF to check")).toBeDisabled();
+  } finally {
+    release();
+  }
+  await expect(
+    page.getByRole("status").filter({ hasText: "Verified batch membership" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("PDF to check")).toBeEnabled();
 });

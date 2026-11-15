@@ -97,6 +97,7 @@ export default function BatchPage({
     setSelected(0);
     setPdf(undefined);
     if (!file) return;
+    setWorking(true);
     try {
       if (file.size > 5 * 1024 * 1024)
         throw new Error("Proof package must be smaller than 5 MB.");
@@ -109,6 +110,8 @@ export default function BatchPage({
       );
     } catch (cause) {
       setError(readableError(cause));
+    } finally {
+      setWorking(false);
     }
   }
   async function verify() {
@@ -258,6 +261,7 @@ export default function BatchPage({
           <input
             type="file"
             accept="application/json,.json"
+            disabled={working}
             onChange={(e) => void importPackage(e.target.files?.[0])}
           />
         </label>
@@ -270,6 +274,7 @@ export default function BatchPage({
               Certificate entry
               <select
                 value={selected}
+                disabled={working}
                 onChange={(e) => {
                   setSelected(Number(e.target.value));
                   setResult("");
@@ -289,6 +294,7 @@ export default function BatchPage({
           <input
             type="file"
             accept="application/pdf,.pdf"
+            disabled={working}
             onChange={(e) => {
               setPdf(e.target.files?.[0]);
               setResult("");
