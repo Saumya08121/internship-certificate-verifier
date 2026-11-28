@@ -22,7 +22,7 @@ export default function AdminPage({
     { address: string; approved: boolean }[]
   >([]);
   const [error, setError] = useState("");
-  const tx = useTransaction(connection, onChanged);
+  const tx = useTransaction(connection, account, onChanged);
   useEffect(() => {
     let active = true;
     readIssuers(connection)

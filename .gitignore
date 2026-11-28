@@ -14,3 +14,8 @@ frontend/public/benchmarks/
 output/pdf/certificate-test-pack/
 output/pdf/certificate-test-pack.zip
 tmp/pdfs/
+
+# Local reports, temporary files and editor preferences
+output/
+tmp/
+.vscode/

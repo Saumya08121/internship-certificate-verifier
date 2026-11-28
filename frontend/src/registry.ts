@@ -257,11 +257,12 @@ export function readableError(error: unknown): string {
 }
 export async function writeContract(
   connection: Connection,
+  account: string | undefined,
   method: string,
   args: unknown[],
   onStatus: (status: string) => void,
 ) {
-  if (!window.ethereum) throw new Error("Connect MetaMask first.");
+  if (!account || !window.ethereum) throw new Error("Connect MetaMask first.");
   // Read validation before opening a signature prompt avoids signing against a stale deployment.
   await withRead(connection, async () => undefined);
   const provider = new BrowserProvider(window.ethereum);
@@ -271,7 +272,9 @@ export async function writeContract(
       BigInt(connection.config.chainId)
     )
       throw new Error("Switch MetaMask to Hardhat Local (31337).");
-    const signer = await provider.getSigner();
+    if (!(await provider.hasSigner(account)))
+      throw new Error("The connected wallet account changed. Reconnect MetaMask and try again.");
+    const signer = await provider.getSigner(account);
     const contract = new Contract(
       connection.deployment.address,
       connection.deployment.abi,

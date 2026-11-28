@@ -6,7 +6,15 @@ For a first walkthrough and the folder explanation, read [Run and demonstrate th
 
 ## Start the project
 
-Open this folder in VS Code. Use Node.js 24 LTS. Dependencies are already installed on this laptop.
+Open this folder in VS Code. Use Node.js 24 LTS.
+
+On a fresh clone, install the locked dependencies once before starting:
+
+```powershell
+npm.cmd ci
+```
+
+For routine startup after installation:
 
 ```powershell
 npm.cmd start

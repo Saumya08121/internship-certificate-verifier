@@ -4,6 +4,7 @@ import { readableError, writeContract } from "./registry";
 
 export function useTransaction(
   connection: Connection,
+  account: string | undefined,
   onConfirmed?: () => void,
 ) {
   const [busy, setBusy] = useState(false);
@@ -15,7 +16,7 @@ export function useTransaction(
     setStatus("");
     setError("");
     try {
-      await writeContract(connection, method, args, setStatus);
+      await writeContract(connection, account, method, args, setStatus);
       onConfirmed?.();
       return true;
     } catch (cause) {

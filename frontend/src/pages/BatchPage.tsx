@@ -37,7 +37,7 @@ export default function BatchPage({
   const [error, setError] = useState("");
   const [result, setResult] = useState("");
   const [working, setWorking] = useState(false);
-  const tx = useTransaction(connection, onChanged);
+  const tx = useTransaction(connection, account, onChanged);
   async function prepare(files: FileList | null) {
     setError("");
     setBuilt(undefined);

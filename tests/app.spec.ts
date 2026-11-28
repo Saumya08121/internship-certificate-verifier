@@ -645,3 +645,42 @@ test("registration requirements explain disconnected, wrong-wallet and invalid-r
   await page.getByLabel("Recipient wallet", { exact: true }).fill(student);
   await expect(register).toBeEnabled();
 });
+
+test("correction shows missing steps and preflight errors beside the replacement button", async ({ page }) => {
+  const originalId = `CORRECTION-CHECK-${Date.now()}`;
+  const provider = new JsonRpcProvider("http://127.0.0.1:8545");
+  try {
+    const contract = new Contract(manifest.address, manifest.abi, await provider.getSigner(issuer));
+    const reference = await contract.getCertificate("DEMO-ACTIVE");
+    await (await contract.issueCertificate(originalId, reference.documentHash, student)).wait();
+  } finally {
+    provider.destroy();
+  }
+  await installLocalTestWallet(page, issuer);
+  await connected(page);
+  await connectWallet(page);
+  await page.getByRole("button", { name: "Issuer workspace", exact: true }).click();
+  const correction = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Issue a correction", exact: true }),
+  });
+  const button = correction.getByRole("button", { name: "Register replacement", exact: true });
+  await expect(button).toBeDisabled();
+  await expect(correction).toContainText("Enter the original certificate ID below");
+  await page.getByLabel("Original certificate ID", { exact: true }).fill(originalId);
+  await page.getByLabel("Certificate ID", { exact: true }).fill(originalId);
+  await expect(correction).toContainText("different, unused Certificate ID");
+  await page.getByLabel("Certificate ID", { exact: true }).fill("DEMO-ACTIVE");
+  await page.getByLabel("Recipient wallet", { exact: true }).fill(student);
+  await expect(correction).toContainText("Generate or select the corrected final PDF");
+  await page.getByLabel("Or select your already-finalised PDF").setInputFiles(demo("DEMO-ACTIVE.pdf"));
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(correction.getByRole("alert")).toContainText("new Certificate ID is already registered");
+  await page.getByLabel("Original certificate ID", { exact: true }).fill(`${originalId}-MISSING`);
+  await button.click();
+  await expect(correction.getByRole("alert")).toContainText("Original certificate not found");
+  await page.getByLabel("Original certificate ID", { exact: true }).fill(originalId);
+  await switchWallet(page, student);
+  await button.click();
+  await expect(correction.getByRole("alert")).toContainText("same issuer wallet");
+});

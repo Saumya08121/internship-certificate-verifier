@@ -4,6 +4,7 @@ import type { Connection } from "../blockchain";
 import { createCertificatePdf, requirePdf, sha256File } from "../pdf";
 import {
   listCertificates,
+  readCertificate,
   readableError,
   saveFile,
   verificationUrl,
@@ -41,7 +42,14 @@ export default function IssuerPage({
   const [oldId, setOldId] = useState("");
   const [revokeId, setRevokeId] = useState("");
   const [records, setRecords] = useState<Certificate[]>([]);
-  const tx = useTransaction(connection, onChanged);
+  const tx = useTransaction(connection, account, onChanged);
+  const correctionTx = useTransaction(connection, account, onChanged);
+  const [correctionError, setCorrectionError] = useState("");
+  const [checkingCorrection, setCheckingCorrection] = useState(false);
+  const busy = tx.busy || correctionTx.busy || checkingCorrection;
+  useEffect(() => {
+    setCorrectionError("");
+  }, [oldId, id, recipient, prepared, account]);
   useEffect(() => {
     let active = true;
     if (!account) {
@@ -98,11 +106,7 @@ export default function IssuerPage({
       setWorking(false);
     }
   }
-  const valid =
-    prepared?.id === id.trim() &&
-    isAddress(recipient) &&
-    recipient !== ZeroAddress;
-  const registrationBlockedReason = tx.busy
+  const registrationBlockedReason = busy
     ? "Wait for the current transaction to finish."
     : working
       ? "Wait for PDF preparation to finish."
@@ -115,6 +119,47 @@ export default function IssuerPage({
             : !prepared || prepared.id !== id.trim()
               ? "Generate or select the final PDF for this certificate ID."
               : "";
+  const correctionBlockedReason = busy
+    ? "Wait for the current request to finish."
+    : working
+      ? "Wait for PDF preparation to finish."
+      : !account
+        ? "Connect the wallet that originally issued this certificate using the wallet button at the top."
+        : !oldId.trim()
+          ? "Enter the original certificate ID below."
+          : !id.trim() || oldId.trim() === id.trim()
+            ? "Enter a different, unused Certificate ID in step 1 for the corrected certificate."
+            : !isAddress(recipient) || recipient === ZeroAddress
+              ? "Enter the student's full, valid Recipient wallet in step 1."
+              : !prepared || prepared.id !== id.trim()
+                ? "Generate or select the corrected final PDF in step 1."
+                : "";
+  async function replace() {
+    if (correctionBlockedReason || !prepared || !account) return;
+    setCorrectionError("");
+    setCheckingCorrection(true);
+    try {
+      const [original, replacement] = await Promise.all([
+        readCertificate(connection, oldId.trim()),
+        readCertificate(connection, id.trim()),
+      ]);
+      if (!original.status)
+        throw new Error("Original certificate not found. Check its exact ID, including capital letters.");
+      if (original.issuer.toLowerCase() !== account.toLowerCase())
+        throw new Error("Connect the same issuer wallet that registered the original certificate, then reconnect at the top.");
+      if (original.status !== 1)
+        throw new Error("Only an Active certificate can be replaced. This original is already revoked or superseded.");
+      if (replacement.status)
+        throw new Error("The new Certificate ID is already registered. Choose an unused ID and prepare its PDF again. Do not click Register certificate first; use Register replacement directly.");
+      await correctionTx.send("replaceCertificate", [
+        oldId.trim(), id.trim(), prepared.hash, recipient,
+      ]);
+    } catch (cause) {
+      setCorrectionError(readableError(cause));
+    } finally {
+      setCheckingCorrection(false);
+    }
+  }
   async function download() {
     if (prepared)
       saveFile(
@@ -155,7 +200,7 @@ export default function IssuerPage({
             <input
               value={id}
               maxLength={128}
-              disabled={working || tx.busy}
+              disabled={working || busy}
               onChange={(e) => {
                 setId(e.target.value);
                 setPrepared(undefined);
@@ -167,7 +212,7 @@ export default function IssuerPage({
             Recipient wallet
             <input
               value={recipient}
-              disabled={tx.busy}
+              disabled={working || busy}
               onChange={(e) => setRecipient(e.target.value.trim())}
               placeholder="0x…"
             />
@@ -176,7 +221,7 @@ export default function IssuerPage({
             Student name
             <input
               value={name}
-              disabled={working}
+              disabled={working || busy}
               onChange={(e) => {
                 setName(e.target.value);
                 setPrepared(undefined);
@@ -188,7 +233,7 @@ export default function IssuerPage({
             Organisation
             <input
               value={organisation}
-              disabled={working}
+              disabled={working || busy}
               onChange={(e) => {
                 setOrganisation(e.target.value);
                 setPrepared(undefined);
@@ -200,7 +245,7 @@ export default function IssuerPage({
             Internship role
             <input
               value={role}
-              disabled={working}
+              disabled={working || busy}
               onChange={(e) => {
                 setRole(e.target.value);
                 setPrepared(undefined);
@@ -212,7 +257,7 @@ export default function IssuerPage({
             Duration or date range
             <input
               value={duration}
-              disabled={working}
+              disabled={working || busy}
               onChange={(e) => {
                 setDuration(e.target.value);
                 setPrepared(undefined);
@@ -224,7 +269,7 @@ export default function IssuerPage({
         <div className="actions">
           <button
             className="secondary"
-            disabled={working || tx.busy || !id.trim()}
+            disabled={working || busy || !id.trim()}
             onClick={() => void prepare()}
           >
             {working ? "Preparing PDF…" : "Generate final PDF with QR"}
@@ -234,7 +279,7 @@ export default function IssuerPage({
             <input
               type="file"
               accept="application/pdf,.pdf"
-              disabled={working || tx.busy || !id.trim()}
+              disabled={working || busy || !id.trim()}
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) void prepare(file);
@@ -324,7 +369,7 @@ export default function IssuerPage({
           </label>
           <button
             className="secondary danger"
-            disabled={!account || !revokeId.trim() || tx.busy}
+            disabled={!account || !revokeId.trim() || busy}
             onClick={() => void tx.send("revokeCertificate", [revokeId.trim()])}
           >
             Revoke certificate
@@ -333,27 +378,33 @@ export default function IssuerPage({
         <section className="panel">
           <h2>Issue a correction</h2>
           <p className="help">
-            Prepare the corrected PDF above with a new ID. One transaction
-            creates the new record and supersedes the old one.
+            In step 1, enter a new, unused Certificate ID and prepare the
+            corrected PDF. Do not click Register certificate first. Use
+            Register replacement below: one transaction creates the new
+            record and supersedes the original.
           </p>
           <label>
             Original certificate ID
-            <input value={oldId} onChange={(e) => setOldId(e.target.value)} />
+            <input value={oldId} disabled={busy} onChange={(e) => setOldId(e.target.value)} />
           </label>
+          <p id="correction-requirements" className="help" role="status">
+            {correctionBlockedReason ||
+              `Ready to replace ${oldId.trim()} with ${id.trim()}.`}
+          </p>
           <button
             className="secondary"
-            disabled={!account || !oldId.trim() || !valid || tx.busy}
-            onClick={() =>
-              void tx.send("replaceCertificate", [
-                oldId.trim(),
-                id.trim(),
-                prepared!.hash,
-                recipient,
-              ])
-            }
+            disabled={Boolean(correctionBlockedReason)}
+            aria-describedby="correction-requirements"
+            onClick={() => void replace()}
           >
             Register replacement
           </button>
+          {correctionTx.status && (
+            <p className="transaction" role="status">{correctionTx.status}</p>
+          )}
+          {(correctionError || correctionTx.error) && (
+            <p className="error" role="alert">{correctionError || correctionTx.error}</p>
+          )}
         </section>
       </div>
       <section className="panel">
